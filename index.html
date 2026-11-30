@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoKernel OS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- TOP NAVIGATION BAR -->
+    <nav class="top-nav">
+        <div class="nav-logo">♻️ EcoKernel OS</div>
+        <div class="nav-links">
+            <button onclick="switchPage('page-resident')" id="nav-resident" class="active">1. Resident</button>
+            <button onclick="switchPage('page-truck')" id="nav-truck">2. Truck Scheduler</button>
+            <button onclick="switchPage('page-facility')" id="nav-facility">3. Facility</button>
+        </div>
+        <div class="nav-mode">
+            <span id="mode-indicator" class="mode-user">User Mode 👤</span>
+            <button id="view-toggle-btn" onclick="toggleView()">Switch to OS View 💻</button>
+        </div>
+    </nav>
+
+    <!-- ================= PAGE 1: RESIDENT (USER MODE) ================= -->
+    <main id="page-resident" class="page active-page">
+        <div class="panel" style="text-align: center; max-width: 700px; margin: 0 auto;">
+            
+            <!-- STORY VIEW -->
+            <div id="story-resident">
+                <h2>🏠 Welcome, Resident!</h2>
+                <p>Please select your waste and add it to your bin.</p>
+                
+                <div class="user-action-box">
+                    <label>Select Waste Type:</label>
+                    <select id="waste-type" style="margin: 10px;">
+                        <option value="General">🗑️ General Waste</option>
+                        <option value="Biodegradable">🍌 Biodegradable Waste</option>
+                        <option value="Recyclable">♻️ Recyclable Waste</option>
+                        <option value="Hazardous">☢️ Hazardous Waste</option>
+                    </select>
+                    
+                    <label>How many sacks?</label>
+                    <input type="number" id="sack-count" value="1" min="1" max="10" style="width: 60px; margin: 10px;">
+                    
+                    <button onclick="addToCart()" style="background-color: #ffcc80; color: #e65100;">➕ Add to Bin</button>
+                </div>
+
+                <div class="user-action-box" style="margin-top: 20px; background-color: #f9f9f9; border-color: #ccc;">
+                    <h3>Your Bin (Pending for Pickup)</h3>
+                    <div id="resident-cart" style="min-height: 50px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 15px;">
+                        <p style="color: #999; font-size: 0.9rem;">Your bin is empty.</p>
+                    </div>
+                    <button onclick="submitBin()" style="padding: 15px 30px; font-size: 1.2rem; background-color: #4caf50; color: white;">🚛 Call Truck (Submit Bin)</button>
+                </div>
+            </div>
+
+            <!-- OS VIEW -->
+            <div id="os-resident" class="hidden">
+                <h2>💻 User Mode: System Calls</h2>
+                <p>You are in User Mode. Click a system call to interact with the Kernel.</p>
+                
+                <div class="user-action-box" style="background-color: #e3f2fd; border-color: #90caf9;">
+                    <h3>System Call: createProcess()</h3>
+                    <label>Process Type:</label>
+                    <select id="os-waste-type" style="margin: 10px;">
+                        <option value="General">General (Burst: 5, Prio: 1)</option>
+                        <option value="Biodegradable">Biodegradable (Burst: 7, Prio: 3)</option>
+                        <option value="Recyclable">Recyclable (Burst: 10, Prio: 2)</option>
+                        <option value="Hazardous">Hazardous (Burst: 12, Prio: 4)</option>
+                    </select>
+                    <button onclick="sysCallCreate()">Execute System Call</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ================= PAGE 2: TRUCK SCHEDULER (KERNEL MODE) ================= -->
+    <main id="page-truck" class="page">
+        <section class="controls-dashboard">
+            <div class="control-group">
+                <label>⚙️ Scheduler Algorithm</label>
+                <select id="scheduler-select">
+                    <option value="FCFS">FCFS</option>
+                    <option value="SJF">SJF</option>
+                    <option value="Priority">Priority</option>
+                    <option value="RR">Round Robin</option>
+                </select>
+                <div style="margin-top: 5px; font-size: 0.8rem;">Quantum: <input type="number" id="quantum-input" value="3" min="1"></div>
+            </div>
+            <div class="control-group">
+                <label>🎮 Controls</label>
+                <div>
+                    <button onclick="startSim()">▶️ Start</button>
+                    <button onclick="pauseSim()">⏸️ Pause</button>
+                    <button onclick="stepSim()">⏭️ Step</button>
+                    <button onclick="resetSim()">🔄 Reset</button>
+                </div>
+            </div>
+            <div class="control-group">
+                <label>⏳ Time Machine</label>
+                <div>
+                    <button onclick="rewindTime()">⏪ Rewind</button>
+                    <button onclick="replayTime()">⏩ Replay</button>
+                </div>
+            </div>
+        </section>
+
+        <div class="dashboard">
+            <div class="panel left-panel">
+                <!-- DYNAMIC HEADERS -->
+                <h2 id="queue-header">🚛 Incoming Trucks (Ready Queue)</h2>
+                <div id="ready-queue" class="queue-container"></div>
+                
+                <h2 id="cpu-header">⚙️ Currently Processing (Running)</h2>
+                <div id="running-process" class="running-container"></div>
+            </div>
+
+            <div class="panel right-panel">
+                <h2>📊 Batch Data (PCB & TCB)</h2>
+                <table id="pcb-table">
+                    <thead>
+                        <tr>
+                            <th id="th-pid">PID / TID</th>
+                            <th id="th-type">Type</th>
+                            <th>Arrival</th>
+                            <th>Priority</th>
+                            <th>State</th>
+                            <th>Remaining</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+
+                <h2>📈 Live Gantt Chart</h2>
+                <div id="gantt-chart" class="gantt-container"></div>
+
+                <div class="stats-box">
+                    <p>Avg Wait: <span id="avg-wait">0s</span></p>
+                    <p>Avg Turnaround: <span id="avg-turn">0s</span></p>
+                    <p>Avg Response: <span id="avg-resp">0s</span></p>
+                </div>
+            </div>
+        </div>
+
+        <section class="log-section">
+            <h3>📝 Kernel Log</h3>
+            <div id="kernel-log"></div>
+        </section>
+    </main>
+
+    <!-- ================= PAGE 3: FACILITY ================= -->
+    <main id="page-facility" class="page">
+        <div style="text-align: center; margin-bottom: 20px;">
+            <h2>Processing Facilities (I/O Devices)</h2>
+            <p>Waste that finished CPU processing is moved here.</p>
+        </div>
+        <div class="facility-grid">
+            <div class="facility-box"><h3>🗑️ Sanitary Landfill</h3><div id="fac-general" class="facility-slots"></div></div>
+            <div class="facility-box"><h3>🍌 Composting Facility</h3><div id="fac-biodegradable" class="facility-slots"></div></div>
+            <div class="facility-box"><h3>♻️ Material Recovery</h3><div id="fac-recyclable" class="facility-slots"></div></div>
+            <div class="facility-box"><h3>☢️ TSD Facility</h3><div id="fac-hazardous" class="facility-slots"></div></div>
+        </div>
+        <div style="text-align: center; margin-top: 30px;">
+            <button onclick="switchPage('page-truck')" style="font-size: 1.1rem;">⬅️ Back to Scheduler</button>
+        </div>
+    </main>
+
+    <div id="why-explainer" class="hidden">
+        <p><strong>Why this decision?</strong></p>
+        <p id="why-text">Explanation goes here.</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
